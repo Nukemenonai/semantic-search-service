@@ -21,14 +21,9 @@ def tokenize(text):
 def doc_frequencies(tokenized_docs):
     """Return {word: number of documents containing it}; 
     a repeat in one document counts once."""
-    tokenized_docs_u = [set(doc) for doc in tokenized_docs]
-    frequencies = {}
-    for doc in tokenized_docs_u:
-        for word in doc:
-            if not frequencies.get(word):
-                frequencies[word] = 1
-            else: 
-                frequencies[word] += 1
+    frequencies = Counter()
+    for doc in tokenized_docs:
+        frequencies.update(set(doc))
     return frequencies
 
 
