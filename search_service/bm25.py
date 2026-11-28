@@ -38,7 +38,7 @@ def idf(n_docs, doc_freq):
 
 def term_score(tf, doc_len, avg_len, idf_value, k1=1.5, b=0.75):
     """Return idf_value * tf * (k1 + 1) / (tf + k1 * (1 - b + b * doc_len / avg_len))."""
-    pass
+    return idf_value * tf * (k1 + 1) / (tf + k1 * (1 - b + b * doc_len / avg_len))
 
 
 class BM25Index:
