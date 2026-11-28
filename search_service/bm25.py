@@ -21,13 +21,24 @@ def tokenize(text):
 def doc_frequencies(tokenized_docs):
     """Return {word: number of documents containing it}; 
     a repeat in one document counts once."""
-    pass
+    tokenized_docs_u = [set(doc) for doc in tokenized_docs]
+    frequencies = {}
+    for doc in tokenized_docs_u:
+        for word in doc:
+            if not frequencies.get(word):
+                frequencies[word] = 1
+            else: 
+                frequencies[word] += 1
+    return frequencies
 
 
 def idf(n_docs, doc_freq):
     """Return log(1 + (n_docs - doc_freq + 0.5) / (doc_freq + 0.5)). 
     ValueError if doc_freq is outside 0..n_docs."""
-    pass
+    if doc_freq > n_docs or doc_freq < 0: 
+        raise ValueError("doc_freq is outside 0..n_docs")
+    return math.log(1 + (n_docs - doc_freq + 0.5) / (doc_freq + 0.5))
+
 
 
 def term_score(tf, doc_len, avg_len, idf_value, k1=1.5, b=0.75):
