@@ -1,0 +1,5 @@
+# Only the given files embedder.py and faiss_store.py need these (they come in with the
+# embeddings and pgvector steps). BM25 uses the standard library only.
+numpy
+sentence-transformers
+faiss-cpu

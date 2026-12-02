@@ -46,8 +46,10 @@ class BM25Index:
 
     def __init__(self, k1: float = 1.5, b: float = 0.75) -> None:
         """Store k1 and b (ValueError unless k1 >= 0 and 0 <= b <= 1)."""
+        if k1 < 0 or not 0 <= b <= 1:
+            raise ValueError
         self.k1 = k1
-        self.b = b
+        self.b = b 
         self._docs = []
         self._ids = []
         self._counts = {}
@@ -98,4 +100,21 @@ class BM25Index:
 
     def explain(self, query: str, doc_id: str) -> dict[str, float]:
         """Return {word: term_score} for the query words in a document; KeyError(doc_id) if not indexed."""
-        pass
+        if doc_id not in self._counts:
+            raise KeyError(doc_id)
+        tokenized_query = set(tokenize(query))
+        scores = {}
+        for word in tokenized_query:
+            tf = self._counts[doc_id][word]
+            if tf == 0: continue
+            _idf = idf(len(self._ids), self._doc_frequencies[word])
+            scores[word] = term_score(
+                tf=tf,
+                doc_len=self._lengths[doc_id],
+                avg_len=self._avg_len,
+                idf_value=_idf,
+                k1=self.k1,
+                b=self.b
+            )
+        return scores
+
