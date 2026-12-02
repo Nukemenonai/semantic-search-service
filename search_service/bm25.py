@@ -94,9 +94,7 @@ class BM25Index:
                 scores[doc_id] = score
         
         ordered_scores = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-        k_results = enumerate(ordered_scores[:k], start=1)
-        return [Hit(result[1][0], result[1][1], result[0]) for result in k_results]
-
+        return [Hit(doc_id, score, rank) for rank, (doc_id, score) in enumerate(ordered_scores[:k], start=1)]
 
     def explain(self, query: str, doc_id: str) -> dict[str, float]:
         """Return {word: term_score} for the query words in a document; KeyError(doc_id) if not indexed."""
