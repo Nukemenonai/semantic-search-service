@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Semantic search with the vectors in PostgreSQL (pgvector), behind the Retriever interface."""
+from typing import Any, Callable, Protocol, Sequence
+
+from search_service.retriever import Hit
+
+
+class Cursor(Protocol):
+    """The part of a database cursor (psycopg) this module uses."""
+
+    def execute(self, sql: str, params: Sequence[Any] | None = None) -> Any: ...
+
+    def fetchall(self) -> list[tuple]: ...
+
+
+class Connection(Protocol):
+    """The part of a database connection (psycopg) this module uses."""
+
+    def cursor(self) -> Cursor: ...
+
+    def commit(self) -> None: ...
+
+
+def schema_sql(dim: int) -> list[str]:
+    """Return [enable the vector extension, create table documents(doc_id, content, embedding vector(dim))]."""
+    if dim < 1:
+        raise ValueError
+    return [ 
+        "CREATE EXTENSION IF NOT EXISTS vector", 
+        f"CREATE TABLE documents(doc_id text PRIMARY KEY, content text NOT NULL, embedding vector({dim}) NOT NULL)"
+    ]
+
+
+def vector_literal(values: Sequence[float]) -> str:
+    """Return the text pgvector reads as a vector, e.g. '[1.0,0.5]'. ValueError if values is empty."""
+    pass
+
+
+def insert_row(cursor: Cursor, doc_id: str, content: str, embedding: Sequence[float]) -> None:
+    """Insert one document with a single cursor.execute call; the values go in as parameters."""
+    pass
+
+
+def nearest_sql(metric: str) -> str:
+    """Return the SELECT that gives (doc_id, distance) closest first, using the operator of metric."""
+    pass
+
+
+def measure(metric: str, distance: float) -> float:
+    """Turn the operator's distance into the metric's own number, rounded to 4 places."""
+    pass
+
+
+def nearest(cursor: Cursor, query: Sequence[float], k: int = 3,
+            metric: str = "cosine") -> list[tuple[str, float]]:
+    """Return the k closest (doc_id, measure(metric, distance)) pairs, closest first. ValueError if k < 1."""
+    pass
+
+
+class PgVectorStore:
+    """A semantic Retriever that keeps the embeddings in a PostgreSQL table."""
+
+    def __init__(self, connection: Connection, encode: Callable[[list[str]], Sequence[Sequence[float]]],
+                 dim: int, metric: str = "cosine") -> None:
+        """Keep the connection, the text encoder and the vector size (ValueError for an unknown metric)."""
+        nearest_sql(metric)
+        self._connection = connection
+        self._encode = encode
+        self._dim = dim
+        self._metric = metric
+
+    def index(self, docs: list[tuple[str, str]]) -> None:
+        """Recreate table documents and store every (doc_id, text) pair with its embedding."""
+        pass
+
+    def search(self, query: str, k: int = 10) -> list[Hit]:
+        """Return at most k Hit records, closest first, ranks from 1. ValueError if k < 1."""
+        pass
+
+
+def index_sql(metric: str, m: int = 16, ef_construction: int = 64) -> str:
+    """Return CREATE INDEX ... USING hnsw for metric. ValueError for an unknown metric or out-of-range m/ef_construction."""
+    pass
