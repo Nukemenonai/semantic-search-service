@@ -33,13 +33,18 @@ def schema_sql(dim: int) -> list[str]:
 
 def vector_literal(values: Sequence[float]) -> str:
     """Return the text pgvector reads as a vector, e.g. '[1.0,0.5]'. ValueError if values is empty."""
-    pass
-
-
+    if len(values) == 0: 
+        raise ValueError
+    str_floats = map(lambda x: str(float(x)), values)
+    return  "[" + ",".join(str_floats) + "]"
+    
 def insert_row(cursor: Cursor, doc_id: str, content: str, embedding: Sequence[float]) -> None:
     """Insert one document with a single cursor.execute call; the values go in as parameters."""
-    pass
-
+    cursor.execute(
+        "INSERT INTO documents (doc_id, content, embedding) VALUES (%s, %s, %s::vector)",
+        (doc_id, content, vector_literal(embedding))
+    )
+    
 
 def nearest_sql(metric: str) -> str:
     """Return the SELECT that gives (doc_id, distance) closest first, using the operator of metric."""
