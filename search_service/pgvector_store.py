@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Semantic search with the vectors in PostgreSQL (pgvector), behind the Retriever interface."""
 from typing import Any, Callable, Protocol, Sequence
-from enum import Enum
 
 from search_service.retriever import Hit
 
@@ -10,7 +9,6 @@ known_metrics = {
     "cosine": "<=>",
     "ip": "<#>"
 }
-
 
 class Cursor(Protocol):
     """The part of a database cursor (psycopg) this module uses."""
@@ -98,11 +96,27 @@ class PgVectorStore:
 
     def index(self, docs: list[tuple[str, str]]) -> None:
         """Recreate table documents and store every (doc_id, text) pair with its embedding."""
-        pass
+        stmts = schema_sql(self._dim)
+        cursor = self._connection.cursor()
+        cursor.execute("DROP TABLE IF EXISTS documents")
+        cursor.execute(stmts[0])
+        cursor.execute(stmts[1])
+
+        if  docs:
+            vectors = self._encode([doc[1] for doc in docs])
+            for (doc_id, text), vector in zip(docs, vectors):
+                insert_row(cursor, doc_id, text, vector)
+        self._connection.commit()
 
     def search(self, query: str, k: int = 10) -> list[Hit]:
         """Return at most k Hit records, closest first, ranks from 1. ValueError if k < 1."""
-        pass
+        if k < 1:
+            raise ValueError()
+        vector = self._encode([query])[0]
+        cursor = self._connection.cursor()
+        rows = nearest(cursor, vector, k, self._metric)
+        if not rows: return []
+        return [Hit(doc_id, float(score), rank) for rank, (doc_id, score) in enumerate(rows, start=1)]
 
 
 def index_sql(metric: str, m: int = 16, ef_construction: int = 64) -> str:
