@@ -75,7 +75,13 @@ def measure(metric: str, distance: float) -> float:
 def nearest(cursor: Cursor, query: Sequence[float], k: int = 3,
             metric: str = "cosine") -> list[tuple[str, float]]:
     """Return the k closest (doc_id, measure(metric, distance)) pairs, closest first. ValueError if k < 1."""
-    pass
+    if k < 1: 
+        raise ValueError()
+    if metric not in known_metrics.keys():
+        raise ValueError("unknown metric: "+ metric)
+    stmt = nearest_sql(metric)
+    cursor.execute(stmt, (vector_literal(query), k))
+    return [(doc_id, measure(metric, distance)) for doc_id, distance in cursor.fetchall()]
 
 
 class PgVectorStore:
