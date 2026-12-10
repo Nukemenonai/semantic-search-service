@@ -67,9 +67,9 @@ def measure(metric: str, distance: float) -> float:
         x = 1 - distance 
         return round(x, 4)
     elif metric == "ip":
-        return -distance
+        return round(-distance, 4)
     elif metric == "l2":
-        return distance
+        return round(distance, 4)
 
 
 def nearest(cursor: Cursor, query: Sequence[float], k: int = 3,
