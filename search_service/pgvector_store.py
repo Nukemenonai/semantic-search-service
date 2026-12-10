@@ -120,5 +120,11 @@ class PgVectorStore:
 
 
 def index_sql(metric: str, m: int = 16, ef_construction: int = 64) -> str:
-    """Return CREATE INDEX ... USING hnsw for metric. ValueError for an unknown metric or out-of-range m/ef_construction."""
-    pass
+    """Return CREATE INDEX ... USING hnsw for metric. 
+    ValueError for an unknown metric or out-of-range m/ef_construction.
+    """
+    if metric not in known_metrics.keys():
+        raise ValueError("unknown metric: " + metric)
+    if  not  2 <= m <= 100 or not 4<= ef_construction <= 1000 or ef_construction < 2 * m:
+        raise ValueError()
+    return f"CREATE INDEX ON documents USING hnsw (embedding vector_{metric}_ops) WITH (m = {m}, ef_construction = {ef_construction})"
