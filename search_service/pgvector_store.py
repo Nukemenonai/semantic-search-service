@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """Semantic search with the vectors in PostgreSQL (pgvector), behind the Retriever interface."""
 from typing import Any, Callable, Protocol, Sequence
+from enum import Enum
 
 from search_service.retriever import Hit
+
+known_metrics = {
+    "l2": "<->",
+    "cosine": "<=>",
+    "ip": "<#>"
+}
 
 
 class Cursor(Protocol):
@@ -48,12 +55,21 @@ def insert_row(cursor: Cursor, doc_id: str, content: str, embedding: Sequence[fl
 
 def nearest_sql(metric: str) -> str:
     """Return the SELECT that gives (doc_id, distance) closest first, using the operator of metric."""
-    pass
-
+    if metric not in known_metrics.keys():
+        raise ValueError("unknown metric: " + metric)
+    return f"SELECT doc_id, embedding {known_metrics[metric]} %s::vector AS distance FROM documents ORDER BY distance LIMIT %s"
 
 def measure(metric: str, distance: float) -> float:
     """Turn the operator's distance into the metric's own number, rounded to 4 places."""
-    pass
+    if metric not in known_metrics.keys():
+        raise ValueError("unknown metric: " + metric)
+    if metric == "cosine":
+        x = 1 - distance 
+        return round(x, 4)
+    elif metric == "ip":
+        return -distance
+    elif metric == "l2":
+        return distance
 
 
 def nearest(cursor: Cursor, query: Sequence[float], k: int = 3,
