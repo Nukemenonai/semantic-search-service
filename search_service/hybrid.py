@@ -20,13 +20,16 @@ def rrf(rankings: list[list[str]], c: int = 60,
             scores[doc_id] = scores.get(doc_id, 0.0) + 1 / (c + rank)
     return sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))
 
-    
-
 
 def fuse(hit_lists: list[list[Hit]], k: int = 10, c: int = 60,
          weights: list[float] | None = None) -> list[Hit]:
     """Fuse result lists into at most k Hit records."""
-    pass
+    #if len(hit_lists) <= 1: raise ValueError()
+    if c < 0: raise ValueError()
+    if k <= 0: raise ValueError()
+    results = rrf([[hit.doc_id for hit in hits] for hits in hit_lists], c=c, weights=weights)
+    return [Hit(doc_id, score, rank) for rank, (doc_id, score) in enumerate(results[:k], start=1) ]
+
 
 
 class HybridRetriever:
